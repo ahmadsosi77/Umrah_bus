@@ -14,7 +14,7 @@ class UserCreationForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ("email", "full_name", "phone_number", "role", "is_active")
+        fields = ("name", "full_name", "email", "phone", "role", "is_active")
 
     def clean_password2(self):
         password1 = self.cleaned_data.get("password1")
@@ -40,16 +40,16 @@ class UserChangeForm(forms.ModelForm):
         model = User
         fields = (
             "password",
-            "email",
+            "name",
             "full_name",
-            "phone_number",
+            "email",
+            "phone",
             "role",
             "is_active",
             "is_staff",
             "is_superuser",
             "groups",
             "user_permissions",
-            "auth_version",
             "last_login",
         )
 
@@ -61,21 +61,22 @@ class UserChangeForm(forms.ModelForm):
 class UserAdmin(DjangoUserAdmin):
     form = UserChangeForm
     add_form = UserCreationForm
-    ordering = ("email",)
-    list_display = ("email", "full_name", "role", "is_active", "is_staff", "created_at")
+    ordering = ("name",)
+    list_display = ("name", "full_name", "email", "role", "is_active", "is_staff", "date_joined")
     list_filter = ("role", "is_active", "is_staff", "is_superuser")
-    search_fields = ("email", "full_name", "phone_number")
-    readonly_fields = ("id", "last_login", "created_at", "updated_at", "auth_version")
+    search_fields = ("name", "full_name", "email", "phone")
+    readonly_fields = ("id", "last_login", "date_joined")
     fieldsets = (
-        (None, {"fields": ("email", "password")}),
-        ("Profile", {"fields": ("full_name", "phone_number", "role")}),
-        ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
-        ("Security", {"fields": ("auth_version", "last_login")}),
-        ("Timestamps", {"fields": ("id", "created_at", "updated_at")}),
+        (None, {"fields": ("name", "email", "password")} ),
+        ("Profile", {"fields": ("full_name", "phone", "role")} ),
+        ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")} ),
+        ("Dates", {"fields": ("id", "last_login", "date_joined")} ),
     )
     add_fieldsets = ((None, {
         "classes": ("wide",),
-        "fields": ("email", "full_name", "phone_number", "role", "is_active", "password1", "password2"),
+        "fields": (
+            "name", "full_name", "email", "phone", "role", "is_active", "password1", "password2",
+        ),
     }),)
 
     def has_module_permission(self, request):

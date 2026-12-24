@@ -9,6 +9,19 @@ venv/
 .env
 .env.*
 !.env.example
+secrets/
+*.pem
+*.key
+
+# IDE and local database artifacts
+.idea/
+.vscode/
+pgdata/
+postgres-data/
+postmaster.pid
+.s.PGSQL.*
+*.log
+*.tmp
 
 # Generated Django files
 staticfiles/

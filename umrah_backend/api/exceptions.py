@@ -18,9 +18,6 @@ def api_exception_handler(exc, context):
     elif isinstance(exc, exceptions.AuthenticationFailed):
         code, message, fields = "AUTHENTICATION_FAILED", "Authentication failed.", {}
         response_status = status.HTTP_401_UNAUTHORIZED
-    elif isinstance(exc, exceptions.AuthenticationFailed):
-        code, message, fields = "AUTHENTICATION_FAILED", "Authentication failed.", {}
-        response_status = status.HTTP_401_UNAUTHORIZED
     elif isinstance(exc, exceptions.PermissionDenied):
         code, message, fields = "PERMISSION_DENIED", "You do not have permission to perform this action.", {}
         response_status = status.HTTP_403_FORBIDDEN

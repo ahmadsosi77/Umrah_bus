@@ -26,16 +26,17 @@ def env_list(name, default=""):
 
 
 ENVIRONMENT = os.getenv("DJANGO_ENV", "development").strip().lower()
-if ENVIRONMENT not in {"development", "production"}:
-    raise RuntimeError("DJANGO_ENV must be development or production.")
+if ENVIRONMENT not in {"development", "test", "staging", "production"}:
+    raise RuntimeError("DJANGO_ENV must be development, test, staging, or production.")
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "")
 DEBUG = env_bool("DJANGO_DEBUG", ENVIRONMENT == "development")
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 
-if ENVIRONMENT == "production":
+if ENVIRONMENT in {"staging", "production"}:
     required_settings = (
         "DJANGO_SECRET_KEY",
+        "DJANGO_ALLOWED_HOSTS",
         "DB_NAME",
         "DB_USER",
         "DB_PASSWORD",
@@ -47,8 +48,12 @@ if ENVIRONMENT == "production":
         raise RuntimeError("Missing production settings: " + ", ".join(missing_settings))
     if not ALLOWED_HOSTS:
         raise RuntimeError("DJANGO_ALLOWED_HOSTS is required in production.")
+    if SECRET_KEY == "local-only-development-key-do-not-deploy":
+        raise RuntimeError("DJANGO_SECRET_KEY must be configured outside development.")
+    if len(SECRET_KEY) < 50:
+        raise RuntimeError("DJANGO_SECRET_KEY must contain at least 50 characters outside development.")
     if DEBUG:
-        raise RuntimeError("DJANGO_DEBUG must be false in production.")
+        raise RuntimeError("DJANGO_DEBUG must be false in staging and production.")
 elif not SECRET_KEY:
     SECRET_KEY = "local-only-development-key-do-not-deploy"
 
@@ -61,7 +66,6 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "corsheaders",
     "rest_framework",
-    "rest_framework_simplejwt.token_blacklist",
     "django_filters",
     "drf_spectacular",
     "api.apps.ApiConfig",
@@ -119,9 +123,9 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-LANGUAGE_CODE = "en"
+LANGUAGE_CODE = "ar"
 LANGUAGES = [("en", "English"), ("ar", "Arabic")]
-TIME_ZONE = "UTC"
+TIME_ZONE = "Asia/Damascus"
 USE_I18N = True
 USE_TZ = True
 DEFAULT_CHARSET = "utf-8"
@@ -137,8 +141,7 @@ CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "users.authentication.VersionedJWTAuthentication",
-        "rest_framework.authentication.SessionAuthentication",
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
@@ -148,8 +151,6 @@ REST_FRAMEWORK = {
         "rest_framework.parsers.MultiPartParser",
     ],
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
-    "PAGE_SIZE": 25,
     "EXCEPTION_HANDLER": "api.exceptions.api_exception_handler",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
@@ -158,9 +159,7 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=10),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
     "ROTATE_REFRESH_TOKENS": True,
-    "BLACKLIST_AFTER_ROTATION": True,
     "AUTH_HEADER_TYPES": ("Bearer",),
-    "TOKEN_OBTAIN_SERIALIZER": "users.authentication.VersionedTokenObtainPairSerializer",
 }
 
 SPECTACULAR_SETTINGS = {
@@ -168,16 +167,13 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Django backend foundation for the Umrah Bus platform.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
-    "SERVE_AUTHENTICATION": [
-        "rest_framework.authentication.SessionAuthentication",
-        "users.authentication.VersionedJWTAuthentication",
-    ],
+    "SERVE_AUTHENTICATION": ["rest_framework_simplejwt.authentication.JWTAuthentication"],
     "SERVE_PERMISSIONS": [
         "rest_framework.permissions.AllowAny" if DEBUG else "rest_framework.permissions.IsAdminUser"
     ],
 }
 
-if ENVIRONMENT == "production":
+if ENVIRONMENT in {"staging", "production"}:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = "same-origin"
     SESSION_COOKIE_SECURE = True
