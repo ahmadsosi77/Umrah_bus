@@ -1,0 +1,10 @@
+.gridcards section {
+  height: 100%;
+  padding: 18px;
+}
+.gridcards b {
+  font-size: 25px;
+}
+.gridcards svg {
+  color: var(--color-violet);
+}

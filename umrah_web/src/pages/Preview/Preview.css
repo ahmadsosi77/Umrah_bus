@@ -1,0 +1,31 @@
+.preview__swatch {
+  height: 32px;
+  border-radius: 4px;
+}
+.preview__swatch--primary {
+  background: var(--color-primary);
+}
+.preview__swatch--midnight {
+  background: var(--color-midnight);
+}
+.preview__swatch--violet {
+  background: var(--color-violet);
+}
+.preview__swatch--rose {
+  background: var(--color-rose);
+}
+.preview__swatch--gold {
+  background: var(--color-gold);
+}
+.preview__swatch--champagne {
+  background: var(--color-champagne);
+}
+.preview__swatch--ivory {
+  background: var(--color-ivory);
+}
+.preview__swatch--success {
+  background: var(--color-success);
+}
+.preview__swatch--danger {
+  background: var(--color-danger);
+}

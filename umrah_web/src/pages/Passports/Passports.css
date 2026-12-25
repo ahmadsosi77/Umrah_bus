@@ -1,0 +1,7 @@
+.passports {
+  display: grid;
+  gap: var(--panel-gap);
+}
+.passports > * {
+  min-width: 0;
+}

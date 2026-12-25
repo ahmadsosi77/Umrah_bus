@@ -1,0 +1,7 @@
+.customers {
+  display: grid;
+  gap: var(--panel-gap);
+}
+.customers > * {
+  min-width: 0;
+}

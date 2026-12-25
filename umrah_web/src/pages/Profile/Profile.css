@@ -1,0 +1,7 @@
+.profile {
+  display: grid;
+  gap: var(--panel-gap);
+}
+.profile > * {
+  min-width: 0;
+}

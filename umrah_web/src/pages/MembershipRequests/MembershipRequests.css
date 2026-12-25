@@ -1,0 +1,7 @@
+.membership-requests {
+  display: grid;
+  gap: var(--panel-gap);
+}
+.membership-requests > * {
+  min-width: 0;
+}

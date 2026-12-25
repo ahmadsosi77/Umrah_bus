@@ -1,0 +1,7 @@
+.passport-details {
+  display: grid;
+  gap: var(--panel-gap);
+}
+.passport-details > * {
+  min-width: 0;
+}

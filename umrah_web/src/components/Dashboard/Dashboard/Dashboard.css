@@ -1,0 +1,25 @@
+.hero {
+  color: white;
+  padding-block: 3vh 5vh;
+}
+.hero p {
+  color: var(--color-champagne);
+}
+.gridcards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 14px;
+}
+@media (max-width: 960px) {
+  .gridcards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero {
+    padding-block: 10px 24px;
+  }
+}
+.dashboard__search {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}

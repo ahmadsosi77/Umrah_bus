@@ -1,0 +1,7 @@
+.employees {
+  display: grid;
+  gap: var(--panel-gap);
+}
+.employees > * {
+  min-width: 0;
+}

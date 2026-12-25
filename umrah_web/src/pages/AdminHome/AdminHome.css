@@ -1,0 +1,7 @@
+.admin-home {
+  display: grid;
+  gap: var(--panel-gap);
+}
+.admin-home > * {
+  min-width: 0;
+}

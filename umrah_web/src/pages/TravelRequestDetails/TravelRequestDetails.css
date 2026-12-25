@@ -1,0 +1,7 @@
+.travel-request-details {
+  display: grid;
+  gap: var(--panel-gap);
+}
+.travel-request-details > * {
+  min-width: 0;
+}

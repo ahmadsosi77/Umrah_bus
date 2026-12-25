@@ -1,0 +1,8 @@
+.account-form__links {
+  margin-block-start: 20px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 14px;
+  line-height: 20px;
+}

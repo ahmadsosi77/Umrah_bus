@@ -1,0 +1,7 @@
+.employee-home {
+  display: grid;
+  gap: var(--panel-gap);
+}
+.employee-home > * {
+  min-width: 0;
+}

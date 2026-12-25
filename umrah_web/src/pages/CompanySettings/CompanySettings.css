@@ -1,0 +1,7 @@
+.company-settings {
+  display: grid;
+  gap: var(--panel-gap);
+}
+.company-settings > * {
+  min-width: 0;
+}

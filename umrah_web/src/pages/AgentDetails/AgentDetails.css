@@ -1,0 +1,7 @@
+.agent-details {
+  display: grid;
+  gap: var(--panel-gap);
+}
+.agent-details > * {
+  min-width: 0;
+}

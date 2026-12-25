@@ -1,0 +1,7 @@
+.contract-details {
+  display: grid;
+  gap: var(--panel-gap);
+}
+.contract-details > * {
+  min-width: 0;
+}
