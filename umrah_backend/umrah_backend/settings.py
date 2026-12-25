@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     "users.apps.UsersConfig",
     "companies.apps.CompaniesConfig",
     "contracts.apps.ContractsConfig",
+    "customers.apps.CustomersConfig",
 ]
 
 MIDDLEWARE = [
