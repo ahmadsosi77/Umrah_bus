@@ -1,0 +1,19 @@
+.auth {
+  --shade: var(--auth);
+  display: grid;
+  align-items: center;
+  padding: 5vw 9vw;
+}
+.auth section {
+  width: min(100%, 425px);
+  padding: clamp(22px, 3vw, 42px);
+  border-top: 4px solid var(--color-gold);
+}
+@media (max-width: 650px) {
+  .auth {
+    padding: 16px;
+  }
+  .auth section {
+    margin: auto;
+  }
+}

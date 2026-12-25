@@ -1,0 +1,17 @@
+:root {
+  --auth: 55%;
+  --dashboard: 70%;
+  --sidebar: 88%;
+  --operations: 80%;
+  --tables: 85%;
+  --documents: 90%;
+  --radius: 12px;
+  --shadow: 0 6px 24px #18152d14;
+  --sidebar-width: 260px;
+  --collapsed-width: 76px;
+  --gap: 12px;
+  --panel-gap: 18px;
+  --motion: 0.18s;
+  --dialog-layer: 10;
+  --navbar-height: 68px;
+}

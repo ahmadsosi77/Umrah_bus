@@ -1,0 +1,15 @@
+.record-list__filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.record-list__loading {
+  height: 128px;
+  background: var(--color-ivory);
+  animation: record-pulse 2s infinite;
+}
+@keyframes record-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

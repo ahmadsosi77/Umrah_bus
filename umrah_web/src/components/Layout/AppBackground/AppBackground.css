@@ -1,0 +1,29 @@
+.background {
+  --shade: var(--dashboard);
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+}
+.background:before,
+.background:after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: center/cover
+    url("../../../assets/backgrounds/makkah-landscape.webp");
+}
+.background:after {
+  z-index: -1;
+  background: var(--overlay);
+  opacity: var(--shade);
+}
+.operations:has(table) {
+  --shade: var(--tables);
+}
+body:has(.viewer) .operations {
+  --shade: var(--documents);
+}
+.operations {
+  --shade: var(--operations);
+}

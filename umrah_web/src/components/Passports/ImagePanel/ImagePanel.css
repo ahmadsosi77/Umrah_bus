@@ -1,0 +1,13 @@
+.image-panel__tools {
+  justify-content: center;
+}
+.image-panel {
+  overflow: auto;
+  flex: 1;
+  display: grid;
+}
+.image-panel__image {
+  margin: auto;
+  object-fit: contain;
+  max-width: none;
+}

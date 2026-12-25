@@ -1,0 +1,32 @@
+@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+@import "@fontsource-variable/inter";
+:root {
+  font:
+    16px/1.7 "Inter Variable",
+    "IBM Plex Sans Arabic",
+    sans-serif;
+}
+.brand,
+h1,
+h2,
+th,
+.btn {
+  font-weight: 600;
+}
+h1 {
+  font-size: 27px;
+}
+h2 {
+  font-size: 20px;
+}
+small,
+p {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+@media (max-width: 650px) {
+  h1 {
+    font-size: 23px;
+  }
+}

@@ -1,0 +1,13 @@
+input[type="password"],
+.field__control input {
+  padding-inline-end: 44px;
+}
+.eye {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+}
+.field__control {
+  position: relative;
+  display: block;
+}

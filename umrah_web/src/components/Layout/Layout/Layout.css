@@ -1,0 +1,33 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+}
+.mini {
+  grid-template-columns: var(--collapsed-width) minmax(0, 1fr);
+}
+main {
+  padding: clamp(14px, 3vw, 50px);
+  max-width: 1600px;
+  margin: auto;
+}
+@media (max-width: 960px) {
+  .desktop {
+    display: none;
+  }
+  .shell {
+    display: block;
+  }
+}
+.layout__body {
+  min-width: 0;
+}
+.layout__breadcrumb {
+  color: white;
+  margin-bottom: 20px;
+}
+.layout__breadcrumb a {
+  color: inherit;
+}
+.layout__breadcrumb h1 {
+  display: inline;
+}

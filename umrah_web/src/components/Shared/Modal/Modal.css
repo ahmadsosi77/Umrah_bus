@@ -1,0 +1,20 @@
+.veil,
+.modal {
+  position: fixed;
+  z-index: var(--dialog-layer);
+}
+.veil {
+  inset: 0;
+  background: var(--veil);
+}
+.modal {
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  width: min(92%, 480px);
+  max-height: 94dvh;
+  overflow: auto;
+}
+.modal header {
+  margin-bottom: 18px;
+}

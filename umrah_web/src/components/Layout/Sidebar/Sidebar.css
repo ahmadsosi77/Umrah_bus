@@ -1,0 +1,54 @@
+aside {
+  background: color-mix(in srgb, var(--overlay) var(--sidebar), transparent);
+  color: white;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 14px;
+  gap: 5px;
+}
+aside .brand {
+  color: var(--color-champagne);
+  margin: 6px 16px 30px;
+}
+aside a {
+  color: white;
+  padding: 11px 14px;
+  border-radius: 9px;
+  font-size: 15px;
+}
+aside a:hover {
+  background: #ffffff12;
+}
+aside a.active {
+  background: var(--color-primary);
+  box-shadow: inset 0 -2px var(--color-gold);
+}
+aside a.active svg {
+  color: var(--color-champagne);
+}
+aside footer {
+  margin-top: auto;
+  padding: 18px;
+  border-top: 1px solid #ffffff25;
+}
+.mini .desktop :is(span, footer, .brand) {
+  display: none;
+}
+.modal.drawer {
+  margin: 0;
+  margin-inline-end: auto;
+  background: var(--color-midnight);
+  color: white;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(320px, 90vw);
+  padding: 12px;
+}
+.drawer aside {
+  height: calc(100dvh - 90px);
+  background: none;
+}
