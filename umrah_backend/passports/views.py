@@ -18,6 +18,7 @@ from companies.models import AgentMembership
 from customers.models import Customer
 from travel_requests.models import TravelRequest, TravelRequestCustomer
 from .models import Passport, PassportDocument
+from .permissions import PassportAccessPermission
 from .serializers import AssignPassportSerializer, PassportDocumentSerializer, PassportImageOnlySerializer, PassportSerializer, PassportUploadTooLarge, PassportWriteSerializer, UploadPassportImageSerializer
 
 
@@ -103,6 +104,7 @@ def _create_document_response(document, code=status.HTTP_201_CREATED):
 
 
 class PassportListCreateView(ListCreateAPIView):
+    permission_classes = [PassportAccessPermission]
     serializer_class = PassportSerializer
     queryset = Passport.objects.none()
 
@@ -130,6 +132,7 @@ class PassportListCreateView(ListCreateAPIView):
 
 
 class PassportDetailView(GenericAPIView):
+    permission_classes = [PassportAccessPermission]
     serializer_class = PassportSerializer
     queryset = Passport.objects.none()
 
@@ -158,6 +161,7 @@ class PassportDetailView(GenericAPIView):
 
 
 class PassportDocumentCreateView(GenericAPIView):
+    permission_classes = [PassportAccessPermission]
     serializer_class = PassportImageOnlySerializer
     queryset = Passport.objects.none()
 
@@ -179,6 +183,7 @@ class PassportDocumentCreateView(GenericAPIView):
 
 
 class PassportDocumentDetailView(GenericAPIView):
+    permission_classes = [PassportAccessPermission]
     serializer_class = PassportDocumentSerializer
     queryset = PassportDocument.objects.none()
 
@@ -247,6 +252,7 @@ class PassportDocumentReplaceView(PassportDocumentDetailView):
         return _create_document_response(new)
 
 class TravelRequestPassportUploadView(GenericAPIView):
+    permission_classes = [PassportAccessPermission]
     serializer_class = UploadPassportImageSerializer
     queryset = TravelRequest.objects.none()
 
@@ -285,6 +291,7 @@ class TravelRequestPassportUploadView(GenericAPIView):
 
 
 class AssignTravelRequestPassportView(GenericAPIView):
+    permission_classes = [PassportAccessPermission]
     serializer_class = AssignPassportSerializer
     queryset = TravelRequest.objects.none()
 
