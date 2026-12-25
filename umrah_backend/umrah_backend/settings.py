@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     "companies.apps.CompaniesConfig",
     "contracts.apps.ContractsConfig",
     "customers.apps.CustomersConfig",
+    "travel_requests.apps.TravelRequestsConfig",
 ]
 
 MIDDLEWARE = [
@@ -200,6 +201,10 @@ SPECTACULAR_SETTINGS = {
     "SERVE_PERMISSIONS": [
         "rest_framework.permissions.AllowAny" if DEBUG else "rest_framework.permissions.IsAdminUser"
     ],
+    "ENUM_NAME_OVERRIDES": {
+        "AgentMembershipStatusEnum": "companies.models.AgentMembership.Status",
+        "TravelRequestStatusEnum": "travel_requests.models.TravelRequest.Status",
+    },
 }
 
 if ENVIRONMENT in {"staging", "production"}:
