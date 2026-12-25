@@ -75,6 +75,7 @@ INSTALLED_APPS = [
     "contracts.apps.ContractsConfig",
     "customers.apps.CustomersConfig",
     "travel_requests.apps.TravelRequestsConfig",
+    "passports.apps.PassportsConfig",
 ]
 
 MIDDLEWARE = [
@@ -139,6 +140,9 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+PRIVATE_STORAGE_ROOT = Path(os.getenv("PRIVATE_STORAGE_ROOT", str(BASE_DIR / "private_media"))).resolve()
+MAX_PASSPORT_UPLOAD_BYTES = int(os.getenv("MAX_PASSPORT_UPLOAD_BYTES", str(8 * 1024 * 1024)))
+MAX_PASSPORT_IMAGE_PIXELS = int(os.getenv("MAX_PASSPORT_IMAGE_PIXELS", "40000000"))
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")

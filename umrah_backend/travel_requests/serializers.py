@@ -20,6 +20,7 @@ class TravelRequestSerializer(serializers.ModelSerializer):
         if not obj.return_date: missing.append("return_date")
         if obj.departure_date and obj.return_date and obj.return_date < obj.departure_date: missing.append("travel_period")
         if not obj.travelers.exists(): missing.append("travelers")
+        elif obj.travelers.filter(passport__isnull=True).exists() or obj.travelers.filter(passport_document__isnull=True).exists(): missing.append("passport_documents")
         return {"ready": not missing, "missing": missing}
 
 

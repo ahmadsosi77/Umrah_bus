@@ -36,3 +36,5 @@ schema.yml
 htmlcov/
 dist/
 build/
+umrah_backend/private_media/
+umrah_backend/private_storage/

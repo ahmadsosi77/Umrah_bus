@@ -15,7 +15,7 @@ class TravelRequest(models.Model):
         SUBMITTED = "submitted", "مقدّم"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    request_number = models.CharField(max_length=32, unique=True, editable=False)
+    request_number = models.CharField(max_length=40, unique=True, editable=False)
     company = models.ForeignKey(Company, on_delete=models.PROTECT, related_name="travel_requests")
     agent = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="travel_requests")
     contract = models.ForeignKey(Contract, on_delete=models.PROTECT, null=True, blank=True, related_name="travel_requests")
@@ -40,7 +40,7 @@ class TravelRequest(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.request_number:
-            self.request_number = f"UB-{uuid.uuid4().hex[:12].upper()}"
+            self.request_number = f"UB-{uuid.uuid4().hex.upper()}"
         self.full_clean()
         return super().save(*args, **kwargs)
 
@@ -52,6 +52,8 @@ class TravelRequestCustomer(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     travel_request = models.ForeignKey(TravelRequest, on_delete=models.PROTECT, related_name="travelers")
     customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="request_links")
+    passport = models.ForeignKey("passports.Passport", on_delete=models.PROTECT, null=True, blank=True, related_name="travel_request_links")
+    passport_document = models.ForeignKey("passports.PassportDocument", on_delete=models.PROTECT, null=True, blank=True, related_name="travel_request_links")
     snapshot = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -68,11 +70,15 @@ class TravelRequestCustomer(models.Model):
                 raise ValidationError({"customer": "المسافر لا يتبع للشركة المحددة."})
             if request.agent_id != customer.agent_id and customer.agent_id is not None:
                 raise ValidationError({"customer": "المسافر لا يتبع لهذا الوكيل."})
+            if self.passport_id and (self.passport.customer_id != self.customer_id or self.passport.company_id != request.company_id):
+                raise ValidationError({"passport": "جواز السفر لا يتبع لهذا المسافر والشركة."})
+            if self.passport_document_id and self.passport_document.passport_id != self.passport_id:
+                raise ValidationError({"passport_document": "المستند لا يتبع لجواز السفر المحدد."})
 
     def save(self, *args, **kwargs):
         if self.travel_request_id and self.travel_request.status != TravelRequest.Status.DRAFT and self.pk:
             old = type(self).objects.filter(pk=self.pk).first()
-            if old and (old.travel_request_id != self.travel_request_id or old.customer_id != self.customer_id or old.snapshot != self.snapshot):
+            if old and (old.travel_request_id != self.travel_request_id or old.customer_id != self.customer_id or old.passport_id != self.passport_id or old.passport_document_id != self.passport_document_id or old.snapshot != self.snapshot):
                 raise ValidationError("لا يمكن تعديل مسافري طلب مقدّم.")
         self.full_clean()
         return super().save(*args, **kwargs)

@@ -131,7 +131,7 @@ class TravelRequestCustomersView(GenericAPIView):
     def get(self, request, pk):
         obj = self.get_request(pk)
         links = obj.travelers.select_related("customer").all()
-        return Response([{"id": str(link.customer_id), "full_name": link.snapshot.get("full_name", link.customer.full_name), "nationality": link.snapshot.get("nationality", link.customer.nationality), "created_at": link.created_at} for link in links])
+        return Response([{"id": str(link.customer_id), "full_name": link.snapshot.get("full_name", link.customer.full_name), "nationality": link.snapshot.get("nationality", link.customer.nationality), "passport_id": str(link.passport_id) if link.passport_id else None, "passport_document_id": str(link.passport_document_id) if link.passport_document_id else None, "created_at": link.created_at} for link in links])
 
     @extend_schema(request=AddCustomerSerializer, responses={201: dict})
     @transaction.atomic
@@ -191,10 +191,22 @@ class SubmitTravelRequestView(GenericAPIView):
         if obj.contract_id and obj.departure_date and obj.return_date and (obj.departure_date < obj.contract.start_date or obj.return_date > obj.contract.end_date): missing.append("contract_date_coverage")
         links = list(obj.travelers.select_for_update().select_related("customer"))
         if not links: missing.append("travelers")
+        from passports.models import Passport, PassportDocument
+        passport_ids = [link.passport_id for link in links if link.passport_id]
+        document_ids = [link.passport_document_id for link in links if link.passport_document_id]
+        list(Passport.objects.select_for_update(of=("self",)).filter(pk__in=passport_ids).order_by("pk"))
+        list(PassportDocument.objects.select_for_update(of=("self",)).filter(pk__in=document_ids).order_by("pk"))
+        for link in links:
+            if not link.passport_id or not link.passport_document_id or not link.passport_document.private_file or not link.passport_document.private_file.storage.exists(link.passport_document.private_file.name):
+                missing.append(f"passport_document:{link.customer_id}")
+            elif link.passport.issue_date and link.passport.issue_date > today:
+                missing.append(f"passport_issue_date:{link.customer_id}")
+            elif link.passport.expiry_date and obj.departure_date and link.passport.expiry_date < obj.departure_date:
+                missing.append(f"passport_expiry_date:{link.customer_id}")
         if missing: raise ValidationError({"missing": missing, "detail": "أكمل متطلبات الطلب قبل التقديم."})
         for link in links:
             if not link.snapshot:
-                link.snapshot = {"full_name": link.customer.full_name, "nationality": link.customer.nationality, "date_of_birth": link.customer.date_of_birth.isoformat() if link.customer.date_of_birth else None, "gender": link.customer.gender, "phone": link.customer.phone, "email": link.customer.email}
+                link.snapshot = {"full_name": link.customer.full_name, "nationality": link.customer.nationality, "date_of_birth": link.customer.date_of_birth.isoformat() if link.customer.date_of_birth else None, "gender": link.customer.gender, "phone": link.customer.phone, "email": link.customer.email, "passport_id": str(link.passport_id), "passport_number": link.passport.passport_number, "issuing_country": link.passport.issuing_country, "passport_document_id": str(link.passport_document_id)}
                 link.save(update_fields=["snapshot", "updated_at"])
         obj.status = TravelRequest.Status.SUBMITTED
         obj.submitted_at = timezone.now()
