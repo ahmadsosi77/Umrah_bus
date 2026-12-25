@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "api.apps.ApiConfig",
     "users.apps.UsersConfig",
+    "companies.apps.CompaniesConfig",
 ]
 
 MIDDLEWARE = [
@@ -166,6 +167,8 @@ REST_FRAMEWORK = {
         "rest_framework.parsers.MultiPartParser",
     ],
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 25,
     "EXCEPTION_HANDLER": "api.exceptions.api_exception_handler",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }

@@ -6,6 +6,7 @@ from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
+from drf_spectacular.utils import OpenApiTypes, extend_schema_field
 
 from .tokens import email_verification_token, password_recovery_token
 
@@ -13,10 +14,33 @@ User = get_user_model()
 
 
 class UserSerializer(serializers.ModelSerializer):
+    company_relationship = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ("id", "name", "full_name", "email", "phone", "role", "is_active", "email_verified", "date_joined")
+        fields = (
+            "id", "name", "full_name", "email", "phone", "role", "is_active", "email_verified", "date_joined",
+            "company_relationship",
+        )
         read_only_fields = fields
+
+    @extend_schema_field(OpenApiTypes.OBJECT)
+    def get_company_relationship(self, user):
+        if user.role in {"admin", "user"}:
+            staff = getattr(user, "company_staff", None)
+            if staff and staff.is_active:
+                return {"kind": "staff", "company": {"id": str(staff.company_id), "name": staff.company.name}}
+            return None
+        if user.role == "agent":
+            memberships = user.agent_memberships.select_related("company").order_by("company__name")
+            return {
+                "kind": "agent",
+                "memberships": [
+                    {"company_id": str(item.company_id), "company_name": item.company.name, "status": item.status}
+                    for item in memberships
+                ],
+            }
+        return None
 
 
 class RegistrationSerializer(serializers.Serializer):

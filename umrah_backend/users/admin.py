@@ -82,6 +82,12 @@ class UserAdmin(DjangoUserAdmin):
     def has_module_permission(self, request):
         return bool(request.user.is_active and request.user.is_superuser)
 
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        if obj and (hasattr(obj, "company_staff") or obj.agent_memberships.exists()):
+            fields.append("role")
+        return tuple(dict.fromkeys(fields))
+
     def has_view_permission(self, request, obj=None):
         return self.has_module_permission(request)
 
