@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema
 
 from companies.models import AgentMembership
+from companies.models import Company
 from customers.models import Customer
 from .models import TravelRequest, TravelRequestCustomer
 from .serializers import AddCustomerSerializer, TravelRequestSerializer, TravelRequestWriteSerializer
@@ -94,10 +95,15 @@ class TravelRequestDetailView(GenericAPIView):
         return Response(TravelRequestSerializer(self.get_object(pk)).data)
 
     @extend_schema(request=TravelRequestWriteSerializer, responses=TravelRequestSerializer)
+    @transaction.atomic
     def patch(self, request, pk):
         obj = self.get_object(pk)
+        obj = TravelRequest.objects.select_for_update(of=("self",)).get(pk=obj.pk)
         if request.user.role != "agent" or obj.status != TravelRequest.Status.DRAFT:
             raise ValidationError({"status": "يمكن تعديل المسودات الخاصة بك فقط."})
+        company = Company.objects.select_for_update().get(pk=obj.company_id)
+        if not company.is_active or not AgentMembership.objects.select_for_update().filter(agent=request.user, company=company, status="approved").exists():
+            raise NotFound()
         serializer = TravelRequestWriteSerializer(obj, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         data = dict(serializer.validated_data)
@@ -182,6 +188,11 @@ class SubmitTravelRequestView(GenericAPIView):
         if obj.status != TravelRequest.Status.DRAFT: raise ValidationError({"status": "تم تقديم هذا الطلب مسبقاً."})
         membership = AgentMembership.objects.select_for_update().filter(agent=request.user, company=obj.company, status="approved", company__is_active=True).first()
         if not membership: raise NotFound()
+        company = Company.objects.select_for_update().get(pk=obj.company_id)
+        if not company.is_active: raise NotFound()
+        if obj.contract_id:
+            from contracts.models import Contract
+            obj.contract = Contract.objects.select_for_update().get(pk=obj.contract_id)
         missing = []
         today = timezone.localdate()
         if not obj.contract_id: missing.append("contract")
@@ -191,6 +202,11 @@ class SubmitTravelRequestView(GenericAPIView):
         if obj.contract_id and obj.departure_date and obj.return_date and (obj.departure_date < obj.contract.start_date or obj.return_date > obj.contract.end_date): missing.append("contract_date_coverage")
         links = list(obj.travelers.select_for_update().select_related("customer"))
         if not links: missing.append("travelers")
+        customer_ids = [link.customer_id for link in links]
+        locked_customers = {customer.pk: customer for customer in Customer.objects.select_for_update().filter(pk__in=customer_ids).order_by("pk")}
+        for link in links:
+            if link.customer_id not in locked_customers or not locked_customers[link.customer_id].is_active:
+                missing.append(f"customer_inactive:{link.customer_id}")
         from passports.models import Passport, PassportDocument
         passport_ids = [link.passport_id for link in links if link.passport_id]
         document_ids = [link.passport_document_id for link in links if link.passport_document_id]

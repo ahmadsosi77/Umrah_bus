@@ -18,7 +18,7 @@ from companies.models import AgentMembership
 from customers.models import Customer
 from travel_requests.models import TravelRequest, TravelRequestCustomer
 from .models import Passport, PassportDocument
-from .serializers import AssignPassportSerializer, PassportDocumentSerializer, PassportSerializer, PassportUploadTooLarge, PassportWriteSerializer, UploadPassportImageSerializer
+from .serializers import AssignPassportSerializer, PassportDocumentSerializer, PassportImageOnlySerializer, PassportSerializer, PassportUploadTooLarge, PassportWriteSerializer, UploadPassportImageSerializer
 
 
 def _staff_company(user):
@@ -156,14 +156,16 @@ class PassportDetailView(GenericAPIView):
 
 
 class PassportDocumentCreateView(GenericAPIView):
-    serializer_class = UploadPassportImageSerializer
+    serializer_class = PassportImageOnlySerializer
     queryset = Passport.objects.none()
 
     @extend_schema(request=UploadPassportImageSerializer, responses={201: PassportDocumentSerializer})
     def post(self, request, pk):
         passport = PassportDetailView(); passport.request = request
         obj = passport.get_object(pk)
-        serializer = UploadPassportImageSerializer(data=request.data); serializer.is_valid(raise_exception=True)
+        extra = set(request.data.keys()) - {"image"}
+        if extra: raise ValidationError({key: "هذا الحقل غير مسموح." for key in sorted(extra)})
+        serializer = PassportImageOnlySerializer(data=request.data); serializer.is_valid(raise_exception=True)
         document = _save_document(obj, request.user, serializer.validated_data["image"])
         try:
             obj.current_document = document; obj.save(update_fields=["current_document", "updated_at"])
@@ -217,7 +219,8 @@ class PassportDocumentDownloadView(PassportDocumentDetailView):
 
 
 class PassportDocumentReplaceView(PassportDocumentDetailView):
-    serializer_class = UploadPassportImageSerializer
+    serializer_class = PassportImageOnlySerializer
+    http_method_names = ["post", "options"]
 
     @extend_schema(request=UploadPassportImageSerializer, responses={201: PassportDocumentSerializer})
     @transaction.atomic
@@ -225,7 +228,9 @@ class PassportDocumentReplaceView(PassportDocumentDetailView):
         old = self.lock_related_drafts(self.get_object(pk))
         if old.travel_request_links.filter(travel_request__status=TravelRequest.Status.SUBMITTED).exists():
             raise ValidationError({"document": "لا يمكن استبدال مستند مستخدم بطلب مقدّم."})
-        serializer = UploadPassportImageSerializer(data=request.data); serializer.is_valid(raise_exception=True)
+        extra = set(request.data.keys()) - {"image"}
+        if extra: raise ValidationError({key: "هذا الحقل غير مسموح." for key in sorted(extra)})
+        serializer = PassportImageOnlySerializer(data=request.data); serializer.is_valid(raise_exception=True)
         new = _save_document(old.passport, request.user, serializer.validated_data["image"])
         try:
             TravelRequestCustomer.objects.filter(passport_document=old, travel_request__status=TravelRequest.Status.DRAFT).update(passport_document=new)

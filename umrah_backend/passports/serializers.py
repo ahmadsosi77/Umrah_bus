@@ -11,6 +11,18 @@ class PassportUploadTooLarge(APIException):
     default_code = "upload_too_large"
 
 
+class PassportUploadField(serializers.FileField):
+    def to_internal_value(self, data):
+        size = getattr(data, "size", 0)
+        if size > settings.MAX_PASSPORT_UPLOAD_BYTES:
+            raise PassportUploadTooLarge()
+        return super().to_internal_value(data)
+
+
+class PassportImageOnlySerializer(serializers.Serializer):
+    image = PassportUploadField()
+
+
 class PassportSerializer(serializers.ModelSerializer):
     current_document_id = serializers.UUIDField(read_only=True)
 
@@ -55,7 +67,7 @@ class PassportDocumentSerializer(serializers.ModelSerializer):
 
 
 class UploadPassportImageSerializer(serializers.Serializer):
-    image = serializers.FileField()
+    image = PassportUploadField()
     traveler_id = serializers.UUIDField(required=False, write_only=True)
     passport_id = serializers.UUIDField(required=False, write_only=True)
     passport_number = serializers.CharField(max_length=40, required=False, allow_blank=True)
@@ -67,9 +79,13 @@ class UploadPassportImageSerializer(serializers.Serializer):
     def validate_image(self, value):
         if value.size <= 0:
             raise serializers.ValidationError("الملف فارغ أو غير صالح.")
-        if value.size > settings.MAX_PASSPORT_UPLOAD_BYTES:
-            raise PassportUploadTooLarge()
         return value
+
+    def to_internal_value(self, data):
+        allowed = {"image", "traveler_id", "passport_id", "passport_number", "issuing_country", "nationality", "issue_date", "expiry_date"}
+        extra = set(data.keys()) - allowed
+        if extra: raise serializers.ValidationError({key: "هذا الحقل غير مسموح." for key in sorted(extra)})
+        return super().to_internal_value(data)
 
 
 class AssignPassportSerializer(serializers.Serializer):
@@ -77,3 +93,8 @@ class AssignPassportSerializer(serializers.Serializer):
     passport_id = serializers.UUIDField()
     document_id = serializers.UUIDField()
 
+    def to_internal_value(self, data):
+        allowed = {"traveler_id", "passport_id", "document_id"}
+        extra = set(data.keys()) - allowed
+        if extra: raise serializers.ValidationError({key: "هذا الحقل غير مسموح." for key in sorted(extra)})
+        return super().to_internal_value(data)
