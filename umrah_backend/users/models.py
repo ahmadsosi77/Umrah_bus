@@ -64,6 +64,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     date_joined = models.DateTimeField(auto_now_add=True)
+    email_verified = models.BooleanField(default=True)
+    email_verification_nonce = models.UUIDField(default=uuid.uuid4, editable=False)
+    password_reset_nonce = models.UUIDField(default=uuid.uuid4, editable=False)
 
     objects = UserManager()
     USERNAME_FIELD = "name"
