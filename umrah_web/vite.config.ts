@@ -1,3 +1,10 @@
-import {defineConfig} from 'vite'
-import tailwind from '@tailwindcss/vite'
-export default defineConfig({plugins:[tailwind()],resolve:{alias:{'@':new URL('./src',import.meta.url).pathname.replace(/^\/(\w:)/,'$1')}},server:{port:3000}})
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      "@": new URL("./src", import.meta.url).pathname.replace(/^\/(\w:)/, "$1"),
+    },
+  },
+  server: { port: 3000 },
+});
