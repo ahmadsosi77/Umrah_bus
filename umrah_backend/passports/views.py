@@ -114,6 +114,7 @@ class PassportListCreateView(ListCreateAPIView):
 
     @extend_schema(request=PassportWriteSerializer, responses={201: PassportSerializer})
     def post(self, request, *args, **kwargs):
+        if request.user.role != "agent": raise NotFound()
         serializer = PassportWriteSerializer(data=request.data); serializer.is_valid(raise_exception=True)
         data = dict(serializer.validated_data)
         customer_id = data.pop("customer_id", None)
@@ -142,6 +143,7 @@ class PassportDetailView(GenericAPIView):
     @extend_schema(request=PassportWriteSerializer, responses=PassportSerializer)
     @transaction.atomic
     def patch(self, request, pk):
+        if request.user.role != "agent": raise NotFound()
         passport = self.get_object(pk)
         passport = Passport.objects.select_for_update(of=("self",)).get(pk=passport.pk)
         if passport.travel_request_links.filter(travel_request__status=TravelRequest.Status.SUBMITTED).exists():
@@ -159,8 +161,9 @@ class PassportDocumentCreateView(GenericAPIView):
     serializer_class = PassportImageOnlySerializer
     queryset = Passport.objects.none()
 
-    @extend_schema(request=UploadPassportImageSerializer, responses={201: PassportDocumentSerializer})
+    @extend_schema(request=PassportImageOnlySerializer, responses={201: PassportDocumentSerializer})
     def post(self, request, pk):
+        if request.user.role != "agent": raise NotFound()
         passport = PassportDetailView(); passport.request = request
         obj = passport.get_object(pk)
         extra = set(request.data.keys()) - {"image"}
@@ -193,6 +196,7 @@ class PassportDocumentDetailView(GenericAPIView):
 
     @transaction.atomic
     def delete(self, request, pk):
+        if request.user.role != "agent": raise NotFound()
         doc = self.lock_related_drafts(self.get_object(pk))
         if doc.travel_request_links.filter(travel_request__status=TravelRequest.Status.SUBMITTED).exists():
             raise ValidationError({"document": "لا يمكن حذف مستند مرتبط بطلب مقدّم."})
@@ -222,9 +226,10 @@ class PassportDocumentReplaceView(PassportDocumentDetailView):
     serializer_class = PassportImageOnlySerializer
     http_method_names = ["post", "options"]
 
-    @extend_schema(request=UploadPassportImageSerializer, responses={201: PassportDocumentSerializer})
+    @extend_schema(request=PassportImageOnlySerializer, responses={201: PassportDocumentSerializer})
     @transaction.atomic
     def post(self, request, pk):
+        if request.user.role != "agent": raise NotFound()
         old = self.lock_related_drafts(self.get_object(pk))
         if old.travel_request_links.filter(travel_request__status=TravelRequest.Status.SUBMITTED).exists():
             raise ValidationError({"document": "لا يمكن استبدال مستند مستخدم بطلب مقدّم."})

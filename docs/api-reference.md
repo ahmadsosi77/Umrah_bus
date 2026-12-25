@@ -89,13 +89,13 @@ The server generates a unique `UB-<UUID>` request number. Clients cannot set sta
 
 | Method | Path | Access | Purpose |
 | --- | --- | --- | --- |
-| GET, POST | `/api/passports/` | Agent: own traveler passports in approved company; staff: own company | List or create passport information. `customer_id` is required on create; agent create also requires `company_id`. |
-| GET, PATCH | `/api/passports/{id}/` | Owning agent or company staff | Read/update passport data unless attached to submitted request. |
-| POST | `/api/passports/{id}/documents/` | Owning agent or company staff | Add a new image version to a passport. |
+| GET, POST | `/api/passports/` | Read: owning agent or company staff; create: agent only | List or create passport information. `customer_id` is required on create; agent create also requires `company_id`. |
+| GET, PATCH | `/api/passports/{id}/` | Read: owning agent or company staff; update: owning agent only | Read/update passport data unless attached to submitted request. |
+| POST | `/api/passports/{id}/documents/` | Owning agent | Add a new image version to a passport. |
 | GET | `/api/passports/documents/{id}/` | Owning agent or company staff | Read document metadata, including relative authorized `download_url`. |
 | GET | `/api/passports/documents/{id}/download/` | Owning agent or company staff | Authenticated binary download with private no-store headers. |
-| POST | `/api/passports/documents/{id}/replace/` | Owning agent or company staff | Create a replacement version and update draft references; submitted references are immutable. |
-| DELETE | `/api/passports/documents/{id}/` | Owning agent or company staff | Delete only when no submitted request references it. |
+| POST | `/api/passports/documents/{id}/replace/` | Owning agent | Create a replacement version and update draft references; submitted references are immutable. |
+| DELETE | `/api/passports/documents/{id}/` | Owning agent | Delete only when no submitted request references it. |
 
 Multipart request upload example (repeat once per traveler):
 

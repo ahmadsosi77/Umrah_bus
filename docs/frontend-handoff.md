@@ -18,7 +18,7 @@ Errors have `success`, `code`, `message`, `fields`, and `request_id`. Treat `cod
 | Role | Frontend areas supported by current API |
 | --- | --- |
 | Company administrator (`admin` plus `CompanyStaff`) | Company details, employees, membership decisions, contracts, customers, requests, passport metadata and authorized downloads. |
-| Employee (`user` plus `CompanyStaff`) | Read company contracts and requests; manage permitted company customers; read passport metadata and download authorized documents. Employee review/approval workflows are absent. |
+| Employee (`user` plus `CompanyStaff`) | Read company contracts and requests; manage permitted company customers; read passport metadata and download authorized documents. Passport data and documents are read-only. Employee review/approval workflows are absent. |
 | Agent (`agent`) | Company discovery, membership requests, eligible contracts, own customers/passports, own drafts/submissions, document uploads, and own request tracking. |
 | Platform superuser | Django Admin only for platform management; do not infer business API access from `is_superuser`. |
 
