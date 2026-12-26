@@ -8,7 +8,7 @@ import { useSession } from "@/context/Session";
 import { useText } from "@/hooks/useText";
 import { useLabel } from "@/locales/labels";
 import { useData } from "@/hooks/useData";
-import { url } from "@/api/records";
+import { url, recordPath } from "@/api/records";
 import { message } from "@/api/axios";
 import { fields } from "@/utils/records";
 import "./RecordList.css";
@@ -44,24 +44,28 @@ export default function RecordList({
     "return_date",
     "agent_id",
     "customer_id",
+    "expiring",
     "contract_id",
   ])
     if (params.get(k)) filters[k] = params.get(k)!;
   const uuid = "[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}";
   for (const key of ["agent_id", "contract_id", "customer_id"])
     if (!new RegExp("^" + uuid + "$").test(filters[key])) delete filters[key];
-  if (submitted)
-    filters[kind === "passports" ? "customer_id" : "search"] = submitted;
+  if (submitted) filters.search = submitted;
   if (pending) filters.status = "pending";
   const list = useData<Page<Row>>(path, filters);
   const page = Number(filters.page || 1),
-    [search, type] =
-      kind === "passports" ? ["customer_id", "text"] : ["search", "search"];
-  const [term, input] = useState(filters[search] || "");
+    customerId = filters.customer_id;
+  const customer = useData<Row>(
+    recordPath("customers", customerId),
+    {},
+    !!customerId,
+  );
+  const [term, input] = useState("");
   function update(k: string, v: string) {
     const next = new URLSearchParams(params);
     next.delete("page");
-    if (k === "page" && !v) next.delete("customer_id");
+
     if (v) next.set(k, v);
     else next.delete(k);
     set(next);
@@ -89,7 +93,7 @@ export default function RecordList({
       </section>
     );
   return (
-    <section className={className}>
+    <section className={"glass-panel " + className}>
       <header>
         <h2>
           {pending
@@ -110,6 +114,11 @@ export default function RecordList({
           </Link>
         )}
       </header>
+      {customerId && (
+        <strong>
+          {t("المعتمر", "Traveler")} · {String(customer.data?.full_name || "…")}
+        </strong>
+      )}
       <form
         className="record-list__filters"
         onSubmit={(e) => {
@@ -119,12 +128,35 @@ export default function RecordList({
         }}
       >
         <Field
-          type={type}
-          pattern={kind === "passports" ? uuid : undefined}
-          label={search === "search" ? t("بحث", "Search") : l(search)}
+          type="search"
+          label={
+            kind === "passports"
+              ? t(
+                  "الاسم، رقم الجواز، الجنسية أو بلد الإصدار",
+                  "Name, passport number, nationality or country",
+                )
+              : t("بحث", "Search")
+          }
           value={term}
           onChange={(e) => input(e.target.value)}
         />
+        {kind === "contracts" && (
+          <label>
+            {t("انتهاء العقد", "Expiry")}
+            <select
+              value={filters.expiring || ""}
+              onChange={(e) => update("expiring", e.target.value)}
+            >
+              <option value="">{t("الكل", "All")}</option>
+              <option value="true">
+                {t(
+                  "عقود نشطة تنتهي خلال 30 يوماً",
+                  "Active contracts expiring within 30 days",
+                )}
+              </option>
+            </select>
+          </label>
+        )}
         {!pending && choices && (
           <label>
             {l(filter)}

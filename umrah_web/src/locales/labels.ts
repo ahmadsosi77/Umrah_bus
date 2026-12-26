@@ -23,6 +23,7 @@ const labels: Record<string, string> = {
   issue_date: "تاريخ الإصدار",
   current_document_id: "المستند",
   request_number: "رقم الطلب",
+  agent_name: "الوكيل",
   agent: "الوكيل",
   traveler_count: "عدد المعتمرين",
   departure_date: "المغادرة",

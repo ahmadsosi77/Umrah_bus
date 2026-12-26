@@ -5,22 +5,51 @@ export const query = new QueryClient({
   defaultOptions: { queries: { retry: false, gcTime: 0 } },
 });
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api/",
+  baseURL: import.meta.env.DEV
+    ? "/api/"
+    : import.meta.env.VITE_API_BASE_URL || "/api/",
   timeout: 20000,
 });
-type Tokens = { access: string; refresh: string };
+type Tokens = { access: string };
+export const browserHeaders = { "X-Bus-Session": "browser" };
+export function renew() {
+  const request = async () =>
+    (
+      await axios.post<Tokens>(
+        "users/refresh/",
+        {},
+        {
+          baseURL: api.defaults.baseURL,
+          headers: {
+            ...browserHeaders,
+            "X-Bus-User": sessionStorage.getItem("bus-user"),
+          },
+          timeout: 15000,
+          withCredentials: true,
+        },
+      )
+    ).data;
+  return navigator.locks
+    ? navigator.locks.request("bus-refresh", request)
+    : request();
+}
 let generation = 0;
 let keys: Tokens | undefined, pending: Promise<Tokens> | undefined;
 export function session(value?: Tokens) {
+  if (!value) sessionStorage.removeItem("bus-user");
   generation++;
   keys = value;
   pending = undefined;
   query.clear();
 }
 export async function logout() {
-  const refresh = keys?.refresh;
+  sessionStorage.removeItem("bus-user");
   try {
-    await api.post("users/logout/", { refresh });
+    await api.post(
+      "users/logout/",
+      {},
+      { headers: browserHeaders, withCredentials: true },
+    );
   } finally {
     expire();
   }
@@ -51,13 +80,7 @@ api.interceptors.response.use(
       throw e;
     c.retry = true;
     if (c.headers.Authorization === "Bearer " + old.access) {
-      pending ??= axios
-        .post<Tokens>(
-          "users/refresh/",
-          { refresh: old.refresh },
-          { baseURL: api.defaults.baseURL, timeout: 15000 },
-        )
-        .then((r) => r.data);
+      pending ??= renew();
       try {
         const fresh = await pending;
         if (keys === old) {

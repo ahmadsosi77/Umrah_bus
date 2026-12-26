@@ -1,12 +1,18 @@
 :root {
-  --auth: 55%;
-  --dashboard: 70%;
-  --sidebar: 88%;
-  --operations: 80%;
-  --tables: 85%;
+  --auth: 46%;
+  --dashboard: 55%;
+  --sidebar: 66%;
+  --operations: 57%;
+  --tables: 62%;
   --documents: 90%;
-  --radius: 12px;
-  --shadow: 0 6px 24px #18152d14;
+  --radius: 22px;
+  --shadow:
+    0 20px 50px -14px #350958a6, 0 6px 18px #35134f42,
+    inset 0 1px 1px #ffffff55, inset 0 -1px 1px #cbacff35;
+  --glass:
+    linear-gradient(125deg, #ffffff2e, transparent 42%, #ce95ff14),
+    rgba(35, 21, 58, 0.48);
+  --blur: blur(18px) saturate(155%);
   --sidebar-width: 260px;
   --collapsed-width: 76px;
   --gap: 12px;

@@ -60,9 +60,27 @@ img {
   opacity: 1;
   color: color-mix(in srgb, currentColor 50%, transparent);
 }
-section,
+.glass-panel,
+.layout__body > nav,
+.modal:not(.drawer, .viewer),
+.menu {
+  color: white;
+  --color-muted: #e1d9ee;
+  --color-ivory: #ffffff14;
+  --color-border: #ffffff30;
+  --color-violet: #e5c5ff;
+  --color-primary: #f6dca7;
+  --color-danger: #ffbbc9;
+  --badge: #f8efff29;
+  color-scheme: dark;
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  background: var(--glass);
+  box-shadow: var(--shadow);
+}
+.background .glass-panel,
 .modal {
-  background: var(--surface);
+  border: 1px solid #ffffff38;
   padding: clamp(18px, 2vw, 32px);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -103,8 +121,12 @@ form,
 h2,
 dd,
 strong {
-  overflow-wrap: anywhere;
   min-width: 0;
+}
+.glass-panel h2,
+.glass-panel dd,
+.glass-panel strong {
+  overflow-wrap: anywhere;
 }
 .stack > * {
   min-width: 0;
@@ -117,7 +139,7 @@ input,
 textarea,
 select {
   display: block;
-  background: var(--surface);
+  background: #1b102e54;
   border: 1px solid var(--color-border);
   min-height: 46px;
   padding: 8px 12px;
@@ -178,4 +200,21 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 textarea {
   resize: vertical;
+}
+
+option {
+  color: var(--color-ink);
+  background: white;
+}
+.badge.false,
+.badge.rejected {
+  background: #4e152e99;
+}
+.badge.pending {
+  color: #794000;
+}
+@supports not (backdrop-filter: blur(1px)) {
+  :root {
+    --glass: #281d3bea;
+  }
 }

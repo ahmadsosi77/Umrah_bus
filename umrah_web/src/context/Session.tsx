@@ -7,6 +7,7 @@ import {
 } from "react";
 import { currentUser } from "@/api/account";
 import type { User } from "@/types/models";
+import { session, renew } from "@/api/axios";
 const Session = createContext<{
   user: User | null;
   login: (user: User | null) => void;
@@ -18,8 +19,31 @@ export function useSession() {
   return value;
 }
 export function SessionProvider({ children }: { children: ReactNode }) {
+  const [restoring, ready] = useState(
+    () => !!sessionStorage.getItem("bus-user"),
+  );
   const [user, login] = useState<User | null>(null);
   useEffect(() => {
+    const id = sessionStorage.getItem("bus-user");
+    if (id)
+      renew()
+        .then(async (tokens) => {
+          session(tokens);
+          const u = await currentUser();
+          if (
+            u.id !== id ||
+            !u.is_active ||
+            !u.company_relationship?.company ||
+            !["admin", "user"].includes(u.role)
+          )
+            throw Error("Invalid session");
+          login(u);
+        })
+        .catch(() => {
+          session();
+          login(null);
+        })
+        .finally(() => ready(false));
     function clear() {
       login(null);
     }
@@ -31,6 +55,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       .then((data) => login((old) => (old?.id === data.id ? data : old)))
       .catch(() => login(null));
   }
+  if (restoring)
+    return (
+      <div className="app-loading" role="status">
+        …
+      </div>
+    );
   return (
     <Session.Provider value={{ user, login, refresh }}>
       {children}

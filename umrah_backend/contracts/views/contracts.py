@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from uuid import UUID
 from django.utils import timezone
+from datetime import timedelta
 from django.utils.dateparse import parse_date
 from rest_framework import status
 from rest_framework.exceptions import APIException, NotFound, ValidationError
@@ -55,6 +56,9 @@ def _filter_contracts(queryset, request, agent=False):
         queryset = queryset.filter(start_date__lte=end, end_date__gte=end)
     if agent:
         queryset = queryset.filter(is_active=True, end_date__gte=timezone.localdate())
+    if request.query_params.get("expiring") == "true":
+        today = timezone.localdate()
+        return queryset.filter(is_active=True, end_date__range=(today, today + timedelta(days=30))).select_related("company", "created_by").order_by("end_date", "contract_number")
     return queryset.select_related("company", "created_by").order_by("-start_date", "contract_number")
 
 

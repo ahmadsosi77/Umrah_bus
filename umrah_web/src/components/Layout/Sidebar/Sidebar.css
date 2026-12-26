@@ -1,5 +1,9 @@
 aside {
   background: color-mix(in srgb, var(--overlay) var(--sidebar), transparent);
+  backdrop-filter: var(--blur);
+  border-inline-end: 1px solid #ffffff26;
+  box-shadow: var(--shadow);
+  scrollbar-width: thin;
   color: white;
   position: sticky;
   top: 0;
@@ -24,7 +28,7 @@ aside a:hover {
   background: #ffffff12;
 }
 aside a.active {
-  background: var(--color-primary);
+  background: linear-gradient(110deg, #c29dfa55, #8058b444);
   box-shadow: inset 0 -2px var(--color-gold);
 }
 aside a.active svg {

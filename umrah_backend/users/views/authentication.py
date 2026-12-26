@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from rest_framework import serializers
@@ -51,7 +52,27 @@ class BusTokenObtainPairSerializer(TokenObtainPairSerializer):
         return data
 
 
+def browser_request(request):
+    return request.headers.get("X-Bus-Session") == "browser"
+
+
+def browser_tokens(data):
+    response = Response({"access": data["access"]})
+    response["Cache-Control"] = "no-store"
+    if "refresh" in data:
+        response.set_cookie(
+            "bus_refresh", data["refresh"], path="/api/users/",
+            secure=settings.SESSION_COOKIE_SECURE, httponly=True, samesite="Strict",
+        )
+    return response
+
+
 class LoginView(TokenObtainPairView):
+    def post(self, request, *args, **kwargs):
+        response = super().post(request, *args, **kwargs)
+        return browser_tokens(response.data) if browser_request(request) else response
+
+
     serializer_class = BusTokenObtainPairSerializer
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
@@ -64,6 +85,9 @@ class ActiveUserTokenRefreshSerializer(TokenRefreshSerializer):
         except TokenError as error:
             raise ValidationError({"refresh": "رمز التحديث غير صالح أو مستخدم."}) from error
         user = User.objects.filter(pk=token.get("user_id")).first()
+        request = self.context.get("request")
+        if request and browser_request(request) and request.headers.get("X-Bus-User") != str(token.get("user_id")):
+            raise AuthenticationFailed("Session changed.")
         if not user or not user.is_active:
             raise AuthenticationFailed("الحساب غير نشط.", code="user_inactive")
         if not user.email_verified:
@@ -72,6 +96,26 @@ class ActiveUserTokenRefreshSerializer(TokenRefreshSerializer):
 
 
 class RefreshView(TokenRefreshView):
+    def finalize_response(self, request, response, *args, **kwargs):
+        response=super().finalize_response(request,response,*args,**kwargs)
+        if browser_request(request) and response.status_code >= 400:
+            response.delete_cookie("bus_refresh",path="/api/users/",samesite="Strict")
+            response["Cache-Control"]="no-store"
+        return response
+
+    def get_throttles(self):
+        if browser_request(self.request):
+            self.throttle_scope = "browser_refresh"
+        return super().get_throttles()
+
+    def post(self, request, *args, **kwargs):
+        if not browser_request(request):
+            return super().post(request, *args, **kwargs)
+        serializer = self.get_serializer(data={"refresh": request.COOKIES.get("bus_refresh", "")})
+        serializer.is_valid(raise_exception=True)
+        return browser_tokens(serializer.validated_data)
+
+
     serializer_class = ActiveUserTokenRefreshSerializer
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
@@ -82,13 +126,21 @@ class LogoutSerializer(serializers.Serializer):
 
 
 class LogoutView(GenericAPIView):
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        if browser_request(request):
+            response.delete_cookie("bus_refresh", path="/api/users/", samesite="Strict")
+        return response
+
+
     serializer_class = LogoutSerializer
     permission_classes = [IsAuthenticated]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
     def post(self, request):
-        serializer = self.get_serializer(data=request.data)
+        data = {"refresh": request.COOKIES.get("bus_refresh")} if browser_request(request) else request.data
+        serializer = self.get_serializer(data=data)
         serializer.is_valid(raise_exception=True)
         try:
             token = RefreshToken(serializer.validated_data["refresh"])

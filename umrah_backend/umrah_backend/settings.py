@@ -183,6 +183,7 @@ REST_FRAMEWORK = {
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {
     "anon": "100/hour",
     "auth": "20/hour",
+    "browser_refresh": "240/hour",
     "recovery": "5/hour",
     "verification": "10/hour",
 }

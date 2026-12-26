@@ -5,12 +5,13 @@ import { Modal } from "@/components/Shared/Modal/Modal";
 import { Value } from "@/components/Shared/Value/Value";
 import { CustomerPassports } from "@/components/Customers/CustomerPassports/CustomerPassports";
 import Documents from "@/components/Passports/Documents/Documents";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   Link,
   useNavigate,
   useParams,
   useBeforeUnload,
+  useBlocker,
 } from "react-router-dom";
 import { Tabs } from "radix-ui";
 import { toast } from "sonner";
@@ -46,14 +47,20 @@ export default function RecordDetails({
   const t = useText(),
     l = useLabel(),
     go = useNavigate(),
-    [dirty, mark] = useState(false),
+    dirty = useRef(false),
     [tab, select] = useState("info"),
     [edit, set] = useState(editing),
     [action, ask] = useState(""),
     [busy, wait] = useState(false),
     [error, fail] = useState("");
+  useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      dirty.current &&
+      nextLocation.pathname !== currentLocation.pathname &&
+      !window.confirm(t("تجاهل التعديلات؟", "Discard changes?")),
+  );
   useBeforeUnload((e) => {
-    if (dirty) e.preventDefault();
+    if (dirty.current) e.preventDefault();
   });
   const r = flatten(row),
     single = ["settings", "profile"].includes(kind),
@@ -89,7 +96,7 @@ export default function RecordDetails({
       const result = await saveRecord(path, body, action, !!r.id);
       await query.invalidateQueries();
       toast.success(t("تم الحفظ", "Saved"));
-      mark(false);
+      dirty.current = false;
       ask("");
       set(false);
       if (single) refresh();
@@ -128,11 +135,14 @@ export default function RecordDetails({
       {Object.entries(r)
         .filter(
           ([k, v]) =>
-            (!["id", "current_document_id", "passport_document_id"].includes(
-              k,
-            ) &&
+            (![
+              "id",
+              "agent",
+              "current_document_id",
+              "passport_document_id",
+            ].includes(k) &&
               typeof v !== "object") ||
-            (v === null && !k.endsWith("_id")),
+            (v === null && k !== "agent" && !k.endsWith("_id")),
         )
         .map(([k, v]) => (
           <div key={k}>
@@ -156,9 +166,11 @@ export default function RecordDetails({
   if (!creating && !record.data) return <section>…</section>;
   if (edit)
     return (
-      <section className={className}>
+      <section className={"glass-panel " + className}>
         <form
-          onChange={() => mark(true)}
+          onChange={() => {
+            dirty.current = true;
+          }}
           onSubmit={(e) => {
             e.preventDefault();
             void save(e.currentTarget);
@@ -174,11 +186,11 @@ export default function RecordDetails({
               tone="ghost"
               onClick={() => {
                 if (
-                  dirty &&
+                  dirty.current &&
                   !window.confirm(t("تجاهل التعديلات؟", "Discard changes?"))
                 )
                   return;
-                mark(false);
+                dirty.current = false;
                 fail("");
                 if (single) set(false);
                 else go(r.id ? base : "/" + kind);
@@ -192,7 +204,7 @@ export default function RecordDetails({
     );
   return (
     <>
-      <section className={className}>
+      <section className={"glass-panel " + className}>
         <header>
           <h2>
             {String(
@@ -221,9 +233,14 @@ export default function RecordDetails({
               </Link>
             )}
             {kind === "customers" && (
-              <Link to={"/passports?customer_id=" + r.id}>
-                {t("جوازات السفر", "Passports")}
-              </Link>
+              <>
+                <Link to={"/travel-requests?customer_id=" + r.id}>
+                  {t("سجل طلبات العمرة", "Request history")}
+                </Link>
+                <Link to={"/passports?customer_id=" + r.id}>
+                  {t("جوازات السفر", "Passports")}
+                </Link>
+              </>
             )}
             {actions.map((a) => (
               <Button

@@ -1,9 +1,12 @@
 nav {
-  background: var(--color-ivory);
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+  border-block-end: 1px solid #ffffff40;
   padding: 12px 3%;
 }
 .avatar {
-  background: var(--avatar);
+  background: #fff2;
   border-radius: 50%;
   padding: 4px;
   text-align: center;
@@ -11,7 +14,7 @@ nav {
   color: var(--color-primary);
 }
 .menu {
-  background: var(--surface);
+  background-color: #261738;
   box-shadow: var(--shadow);
   border-radius: 12px;
   padding: 8px;
@@ -23,7 +26,11 @@ nav {
   cursor: pointer;
 }
 .menu > *:hover {
-  background: var(--color-ivory);
+  background: #fff2;
+  border-radius: 8px;
+}
+.menu[data-radix-menu-content] {
+  background-color: #28193de6;
 }
 .navbar__account {
   gap: 8px;

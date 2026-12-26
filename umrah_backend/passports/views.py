@@ -2,6 +2,7 @@ from io import BytesIO
 from pathlib import Path
 
 from django.conf import settings
+from django.db.models import Q
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.files.base import ContentFile
 from django.db import transaction
@@ -112,6 +113,10 @@ class PassportListCreateView(ListCreateAPIView):
         qs = _passport_queryset(self.request.user).select_related("company", "customer", "created_by", "current_document")
         customer_id = self.request.query_params.get("customer_id")
         if customer_id: qs = qs.filter(customer_id=customer_id)
+        term = self.request.query_params.get("search", "").strip()
+        if term:
+            qs = qs.filter(Q(customer__full_name__icontains=term) | Q(passport_number__icontains=term) |
+                           Q(nationality__icontains=term) | Q(issuing_country__icontains=term))
         return qs
 
     @extend_schema(request=PassportWriteSerializer, responses={201: PassportSerializer})

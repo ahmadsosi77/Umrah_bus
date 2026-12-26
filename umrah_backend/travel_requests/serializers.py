@@ -5,13 +5,14 @@ from .models import TravelRequest, TravelRequestCustomer
 
 
 class TravelRequestSerializer(serializers.ModelSerializer):
+    agent_name = serializers.CharField(source="agent.full_name", read_only=True, default=None)
     traveler_count = serializers.IntegerField(source="travelers.count", read_only=True)
     submission_readiness = serializers.SerializerMethodField()
 
     class Meta:
         model = TravelRequest
-        fields = ("id", "request_number", "company", "agent", "contract", "departure_date", "return_date", "hotel_name", "notes", "status", "submitted_at", "traveler_count", "submission_readiness", "created_at", "updated_at")
-        read_only_fields = ("id", "request_number", "company", "agent", "status", "submitted_at", "traveler_count", "submission_readiness", "created_at", "updated_at")
+        fields = ("id", "request_number", "company", "agent", "agent_name", "contract", "departure_date", "return_date", "hotel_name", "notes", "status", "submitted_at", "traveler_count", "submission_readiness", "created_at", "updated_at")
+        read_only_fields = ("id", "request_number", "company", "agent", "agent_name", "status", "submitted_at", "traveler_count", "submission_readiness", "created_at", "updated_at")
 
     def get_submission_readiness(self, obj) -> dict:
         missing = []

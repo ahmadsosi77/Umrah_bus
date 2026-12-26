@@ -1,0 +1,44 @@
+.registration {
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #9c7ab8 transparent;
+}
+
+.registration h1 {
+  margin-block: 4px 20px;
+}
+
+.registration__mark {
+  display: block;
+  width: 76px;
+  height: 96px;
+  object-fit: contain;
+  margin-inline: auto;
+  filter: drop-shadow(0 8px 20px #6b37a655);
+}
+
+.registration__form {
+  gap: 14px;
+}
+
+.registration__login {
+  margin-block-start: 18px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.registration__success {
+  line-height: 1.8;
+}
+
+@media (max-height: 760px) {
+  .registration {
+    max-height: calc(100dvh - 20px);
+  }
+
+  .registration__mark {
+    width: 56px;
+    height: 70px;
+  }
+}

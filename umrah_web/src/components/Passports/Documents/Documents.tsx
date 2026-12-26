@@ -59,6 +59,12 @@ export default function Documents({
           <header className="documents__person" key={r.id}>
             <strong>{String(r.full_name)}</strong>
             {String(r.nationality || "")}
+            {request && (
+              <span>
+                {t("تاريخ الميلاد", "Date of birth")} ·{" "}
+                <bdi>{String(r.date_of_birth || "—")}</bdi>
+              </span>
+            )}
             {r.passport_document_id ? (
               <Button tone="secondary" onClick={() => set(docs.indexOf(r))}>
                 {t("عرض المستند", "View document")}

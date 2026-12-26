@@ -9,7 +9,7 @@ $env:VITE_API_BASE_URL = 'http://127.0.0.1:8000/api/'
 npm run dev
 ```
 
-Open http://localhost:3000/login with an active, verified company administrator or employee. The example API URL is the default. Keep its trailing slash. Restart Vite after changing it. Reloading drops the session.
+Open http://localhost:3000/login with an active, verified company administrator or employee. The example API URL is the default. Keep its trailing slash. Restart Vite after changing it. Vite proxies /api/ to the configured backend origin. Use a same-origin /api/ reverse proxy in production. Refreshing a signed-in tab restores the session using a rotating HttpOnly cookie.
 
 Use npm run lint, npm run typecheck, npm run build and npm audit. npm run format rewrites src. npm run preview serves dist locally and needs its own allowed origin for API access.
 

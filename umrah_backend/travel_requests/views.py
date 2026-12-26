@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.generics import GenericAPIView, ListCreateAPIView
 from rest_framework.response import Response
@@ -49,6 +49,10 @@ class TravelRequestListCreateView(ListCreateAPIView):
             qs = TravelRequest.objects.filter(company=company) if company else TravelRequest.objects.none()
             agent_id = self.request.query_params.get("agent_id")
             if agent_id: qs = qs.filter(agent_id=agent_id)
+        customer_id = self.request.query_params.get("customer_id")
+        if customer_id:
+            customer_id = serializers.UUIDField().run_validation(customer_id)
+            qs = qs.filter(travelers__customer_id=customer_id)
         search = self.request.query_params.get("search", "").strip()
         if search: qs = qs.filter(request_number__icontains=search)
         for field in ("status", "contract_id", "departure_date", "return_date"):
@@ -137,7 +141,7 @@ class TravelRequestCustomersView(GenericAPIView):
     def get(self, request, pk):
         obj = self.get_request(pk)
         links = obj.travelers.select_related("customer").all()
-        return Response([{"id": str(link.customer_id), "full_name": link.snapshot.get("full_name", link.customer.full_name), "nationality": link.snapshot.get("nationality", link.customer.nationality), "passport_id": str(link.passport_id) if link.passport_id else None, "passport_document_id": str(link.passport_document_id) if link.passport_document_id else None, "created_at": link.created_at} for link in links])
+        return Response([{"id": str(link.customer_id), "full_name": link.snapshot.get("full_name", link.customer.full_name), "date_of_birth": link.snapshot.get("date_of_birth") if obj.status == TravelRequest.Status.SUBMITTED else link.customer.date_of_birth, "nationality": link.snapshot.get("nationality", link.customer.nationality), "passport_id": str(link.passport_id) if link.passport_id else None, "passport_document_id": str(link.passport_document_id) if link.passport_document_id else None, "created_at": link.created_at} for link in links])
 
     @extend_schema(request=AddCustomerSerializer, responses={201: dict})
     @transaction.atomic

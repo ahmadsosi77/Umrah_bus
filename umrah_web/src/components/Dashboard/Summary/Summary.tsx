@@ -9,6 +9,11 @@ import "./Summary.css";
 export function Summary({ kind }: { kind: "agents" | "contracts" }) {
   const t = useText(),
     agents = kind === "agents",
+    expiry = useData<Page<Row>>(
+      url("contracts"),
+      { expiring: "true" },
+      !agents,
+    ),
     q = useData<Page<Row>>(url(kind), agents ? { status: "pending" } : {});
   return (
     <section className="dashboard-summary">
@@ -22,6 +27,17 @@ export function Summary({ kind }: { kind: "agents" | "contracts" }) {
           {t("عرض الكل", "View all")}
         </Link>
       </header>
+      {!agents && expiry.data && (
+        <Link to="/contracts?expiring=true">
+          {t("تنتهي خلال 30 يوماً", "Expiring within 30 days")} ·{" "}
+          {expiry.data.count}{" "}
+          {expiry.data.results.slice(0, 3).map((r) => (
+            <div key={r.id}>
+              {String(r.title)} · {String(r.end_date)}
+            </div>
+          ))}
+        </Link>
+      )}
       {q.data ? (
         <Table rows={q.data.results.slice(0, 3)} kind={kind} />
       ) : q.isError ? (

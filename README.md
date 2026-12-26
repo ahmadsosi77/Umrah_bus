@@ -1,4 +1,10 @@
-# Umrah Bus backend
+# Umrah Bus
+
+New to the repository? Start with [START_HERE.md](START_HERE.md). It explains what to install, how to create the local Python and settings environments, how to start both application sides, and what to read next. The [project handoff](HANDOFF.md) summarizes the architecture.
+
+This repository contains a Django/PostgreSQL backend and a React/TypeScript frontend. The backend notes below describe its API and data layer; the frontend setup and source guides are in `umrah_web/` and `docs/frontend/`.
+
+## Backend overview
 
 Umrah Bus is a Django and PostgreSQL backend for Umrah companies, their staff and agents, travelers, group travel requests, and private passport documents. The current milestone implements Phases 01–07; frontend clients can use the documented APIs, but the backend is not a production deployment.
 

@@ -6,3 +6,42 @@
   font-size: 14px;
   line-height: 20px;
 }
+
+.account-form {
+  display: grid;
+  gap: 20px;
+}
+.account-form label {
+  display: grid;
+  gap: 7px;
+  font-weight: 600;
+  min-width: 0;
+}
+.account-form input {
+  margin: 0;
+  min-height: 50px;
+  font-weight: 400;
+  border-radius: 12px;
+  scroll-margin-block: 24px;
+}
+.account-form input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #59426f14;
+}
+.account-form .eye {
+  inset-block: 0;
+  margin-block: auto;
+  height: 44px;
+}
+.account-form > .btn {
+  width: 100%;
+  min-height: 50px;
+  margin-block-start: 4px;
+  box-shadow:
+    0 8px 24px #29034685,
+    inset 0 1px 1px #fff5;
+}
+.account-form__links {
+  gap: 12px;
+}

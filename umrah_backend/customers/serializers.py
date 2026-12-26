@@ -5,10 +5,11 @@ from .models import Customer
 
 
 class CustomerSerializer(serializers.ModelSerializer):
+    agent_name = serializers.CharField(source="agent.full_name", read_only=True, default=None)
     class Meta:
         model = Customer
         fields = (
-            "id", "company", "created_by", "agent", "full_name", "nationality", "date_of_birth", "gender",
+            "id", "company", "created_by", "agent", "agent_name", "full_name", "nationality", "date_of_birth", "gender",
             "phone", "email", "notes", "is_active", "created_at", "updated_at",
         )
         read_only_fields = fields

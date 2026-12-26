@@ -31,3 +31,10 @@ main {
 .layout__breadcrumb h1 {
   display: inline;
 }
+
+html {
+  scroll-padding-block-start: calc(var(--navbar-height) + 12px);
+}
+.shell {
+  min-height: 100dvh;
+}

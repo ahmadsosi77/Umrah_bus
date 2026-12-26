@@ -4,6 +4,7 @@ import { useSession } from "@/context/Session";
 import { useText } from "@/hooks/useText";
 import Layout from "@/components/Layout/Layout/Layout";
 const Login = lazy(() => import("@/pages/Login/Login"));
+const Registration = lazy(() => import("@/pages/Registration/Registration"));
 const ForgotPassword = lazy(
   () => import("@/pages/ForgotPassword/ForgotPassword"),
 );
@@ -113,6 +114,10 @@ export default function AppRoutes() {
     {
       path: "/login",
       element: user ? <Navigate to="/dashboard" /> : <Login />,
+    },
+    {
+      path: "/register",
+      element: user ? <Navigate to="/dashboard" /> : <Registration />,
     },
     {
       path: "/forgot-password",

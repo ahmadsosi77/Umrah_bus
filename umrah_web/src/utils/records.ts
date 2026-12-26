@@ -10,11 +10,12 @@ export const cols: Record<string, string> = {
   employees: "full_name name email phone is_active",
   agents: "full_name email phone status requested_at",
   contracts: "contract_number title start_date end_date is_active eligible",
-  customers: "full_name nationality phone gender date_of_birth agent is_active",
+  customers:
+    "full_name nationality phone gender date_of_birth agent_name is_active",
   passports:
     "customer passport_number nationality issuing_country expiry_date current_document_id",
   "travel-requests":
-    "request_number agent contract traveler_count departure_date return_date status created_at",
+    "request_number agent_name contract traveler_count departure_date return_date status created_at",
 };
 export function flatten(r: Row): Row {
   return r.agent && typeof r.agent === "object"

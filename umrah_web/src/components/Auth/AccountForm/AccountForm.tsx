@@ -88,6 +88,7 @@ export default function AccountForm({
         </p>
       ) : (
         <form
+          className="account-form"
           onSubmit={handleSubmit(async (data) => {
             set("");
             if (
@@ -122,6 +123,7 @@ export default function AccountForm({
                     ),
                   );
                 }
+                sessionStorage.setItem("bus-user", u.id);
                 login(u);
                 go(state?.from || "/dashboard", { replace: true });
               } else if (change) {
@@ -175,6 +177,11 @@ export default function AccountForm({
           {(verify || sign) && (
             <Link to="/resend-verification">
               {t("إعادة التفعيل", "Resend verification")}
+            </Link>
+          )}
+          {sign && (
+            <Link to="/register">
+              {t("إنشاء حساب وكيل", "Create an agent account")}
             </Link>
           )}
         </div>

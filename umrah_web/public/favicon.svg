@@ -1,0 +1,43 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="270 65 714 765" width="128" height="128">
+  <title>Umrah Bus icon</title>
+
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#fff7bd"/>
+      <stop offset=".26" stop-color="#ffdf71" stop-opacity=".92"/>
+      <stop offset=".53" stop-color="#ffba35" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#ffab28" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fff"/>
+      <stop offset=".43" stop-color="#fffde3"/>
+      <stop offset=".76" stop-color="#ffe277"/>
+      <stop offset="1" stop-color="#ffb629"/>
+    </radialGradient>
+    <path id="lens" d="M459 684C504 683 534 700 549 732Q553 740 544 741C483 748 458 735 451 694Q450 684 459 684Z"/>
+    <g id="pair">
+      <use xlink:href="#lens"/>
+      <use xlink:href="#lens" transform="translate(1254 0) scale(-1 1)"/>
+    </g>
+    <path id="arch" d="M627 223C593 281 508 297 445 342C371 395 330 475 330 561V788Q330 811 354 811H446C440 791 432 777 431 756C428 680 431 632 443 527L427 529V587C427 615 382 615 384 587L386 546Q387 517 415 514L442 511C448 436 481 405 627 404Z"/>
+  </defs>
+  <path fill="#DF991C" d="M625 99A59.5 59.5 0 1 0 693 167A49 49 0 0 1 625 99Z"/>
+  <path fill="#fff" d="M390 484L489 395H765L864 484L883 639L832 771L808 811H446L413 766L371 639Z"/>
+  <g fill="#59164F">
+    <use xlink:href="#arch"/>
+    <use xlink:href="#arch" transform="translate(1254 0) scale(-1 1)"/>
+    <path d="M618 239L627 225L636 239V404H618Z"/>
+    <path d="M507 809C488 809 496 769 528 769H726C758 769 766 809 747 809Z"/>
+  </g>
+  <path fill="#A76398" d="M627 455C574 455 520 459 488 470Q464 478 461 502L449 615Q446 638 467 647C521 674 733 674 787 647Q808 638 805 615L793 502Q790 478 766 470C734 459 680 455 627 455Z"/>
+  <path fill="#fff" opacity=".3" d="M736 463Q781 469 789 488L623 634Z"/>
+  <use xlink:href="#pair" fill="#DF991C"/>
+
+  <g fill="#59164F" fill-rule="evenodd">
+    <circle cx="341" cy="871" r="25"/>
+    <circle cx="402" cy="871" r="25"/>
+    <path d="M349 910C390 884 451 922 446 975C441 1031 392 1077 334 1074C274 1071 256 1017 291 968C306 946 329 924 349 910ZM345 948C289 1011 371 1039 409 991Q411 988 409 984C399 967 371 952 345 948Z"/>
+    <path d="M279 1123C348 1138 449 1091 482 1033C504 993 494 953 507 942L554 912C544 965 531 1004 571 1004C605 1004 621 966 642 938C659 916 680 901 704 901C744 901 760 931 767 966Q775 1008 823 1005C778 964 852 877 923 881Q952 882 972 902Q954 926 944 944C907 913 853 931 854 959C855 991 934 1016 1000 963Q991 1018 955 1034C898 1061 776 1080 739 1041C705 1079 644 1065 626 1019C594 1062 548 1081 528 1039C493 1124 376 1191 279 1123ZM652 975C671 939 713 946 729 1005C699 1011 661 997 652 975Z"/>
+  </g>
+  <path fill="#A0528E" d="M390 1194C505 1108 649 1079 784 1085C866 1089 931 1074 975 1051C931 1092 855 1107 764 1110C609 1115 481 1140 390 1194Z"/>
+</svg>
